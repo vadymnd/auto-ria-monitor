@@ -2,6 +2,7 @@
 import argparse
 from contextlib import closing
 from datetime import datetime
+from functools import lru_cache
 import getpass
 import hmac
 import json
@@ -10,10 +11,11 @@ from pathlib import Path
 import plistlib
 import secrets
 import sqlite3
+import ssl
 import subprocess
 import sys
 import time
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 import monitor
@@ -25,15 +27,35 @@ HELP = "Напиши «шо там?» для статусу або «фінал�
 MAX_TEXT = 2000  # Also fits Telegram's limit when every character is a surrogate pair.
 
 
+@lru_cache(maxsize=1)
+def tls_context():
+    context = ssl.create_default_context()
+    mac_bundle = Path("/etc/ssl/cert.pem")
+    if sys.platform == "darwin" and mac_bundle.is_file():
+        context.load_verify_locations(cafile=str(mac_bundle))
+    return context
+
+
+class TelegramConnectionError(RuntimeError):
+    """Diagnostic safe to show even when the request URL contains a token."""
+
+
 def api(token, method, **params):
     request = Request(f"https://api.telegram.org/bot{token}/{method}",
                       data=json.dumps(params).encode(),
                       headers={"Content-Type": "application/json"})
     try:
-        with urlopen(request, timeout=45) as response:
+        with urlopen(request, timeout=45, context=tls_context()) as response:
             result = json.load(response)
     except HTTPError as exc:
         raise RuntimeError(f"Telegram HTTP {exc.code}") from None
+    except URLError as exc:
+        reason = exc.reason
+        if isinstance(reason, ssl.SSLCertVerificationError):
+            detail = f"перевірка TLS: {reason.verify_message}"
+        else:
+            detail = f"мережеве з’єднання: {type(reason).__name__}"
+        raise TelegramConnectionError(f"Telegram {method}: {detail}") from None
     if not result.get("ok"):
         raise RuntimeError("Telegram відхилив запит")
     return result["result"]
@@ -147,7 +169,7 @@ def run():
                 config["offset"] = update["update_id"] + 1
                 save(config)
         except (OSError, ValueError, RuntimeError, sqlite3.Error) as exc:
-            print("Telegram worker:", type(exc).__name__, file=sys.stderr, flush=True)
+            print("Telegram worker:", str(exc) if isinstance(exc, TelegramConnectionError) else type(exc).__name__, file=sys.stderr, flush=True)
             time.sleep(20)
 
 

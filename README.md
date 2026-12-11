@@ -63,3 +63,20 @@ no notification. A local notification accepted by macOS is recorded as
 notified; if it fails, the written report remains accessible.
 
 Run one review pass with `python3 auto_review.py`. Schedule repeated runs locally if desired.
+
+## Private Telegram companion (macOS)
+
+Run the installer from the clone and pass the directory of your running scanner:
+
+```sh
+python3 telegram_bot.py install /absolute/path/to/ria-monitor
+```
+
+Enter the dedicated bot token at the hidden prompt. Open the personal pairing
+link printed by the installer and tap **Start**. Keep the link private.
+The LaunchAgent runs while the Mac is awake and the user is logged in.
+It reads the scanner database in read-only mode. Send `/status` or “шо там?”
+for queue counts, or `/latest` or “фіналісти” for the latest dated report.
+New reports after pairing arrive automatically. Configuration and the delivery
+cursor are stored under the user's Application Support directory. A crash
+between sending a message and recording its receipt can repeat that message.

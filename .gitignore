@@ -1,0 +1,13 @@
+.*
+!.gitignore
+*.sqlite*
+*.db
+*.log
+*.lock
+*.plist
+*.pem
+*.key
+__pycache__/
+*.pyc
+recommendations/
+latest-recommendations.md

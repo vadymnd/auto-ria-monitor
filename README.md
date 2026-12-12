@@ -80,3 +80,16 @@ for queue counts, or `/latest` or “фіналісти” for the latest dated 
 New reports after pairing arrive automatically. Configuration and the delivery
 cursor are stored under the user's Application Support directory. A crash
 between sending a message and recording its receipt can repeat that message.
+
+Use **Запросити** in the owner's private chat to generate a single-use link
+valid for 24 hours. Send it to one person and ask them to tap Start. Creating
+another link replaces the unused one. Each paired chat receives future reports
+from the same scanner and can toggle delivery with **Сповіщення**.
+
+Type **топ 7** or choose **Топ N** for up to 30 saved candidates. The list
+uses the last recorded activity and ranks reviewed finalists ahead of cars that
+still need a CarPlay check, then by scanner score. Use **Повна картка** to
+read the report. **Запитати** accepts a free-text question about that listing
+using the local authenticated Codex CLI. A Telegram reply to a tagged card
+also starts a question. **Написати відгук** saves a personal note. The thumbs
+buttons save a personal vote. **Мій відгук** shows both in that chat.
